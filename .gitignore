@@ -1,29 +1,35 @@
-# Local environments and dependencies are installed by Cai_dat.cmd.
+# ---- Python environments and caches ----
 .venv/
 venv/
 env/
-deps/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.ipynb_checkpoints/
 build/
 dist/
 *.egg-info/
 
-# Never publish recordings, participant sessions, consent or data manifests.
+# ---- PoseFit H30 desktop: generated at install/run time ----
+# Vendored Qt is rebuilt by desktop/install_windows.ps1 from hash-pinned PyPI wheels.
+desktop/runs/posefit_09g7_release_v1/deps/
+desktop/runs/*/cache/
+desktop/runs/*/logs/
+desktop/runs/*/runtime_sessions/
+# Colab bundle extracted for local CLI use and its outputs.
+work/
+PoseFit_output/
+PoseFit_colab_work/
+
+# ---- Never publish data, recordings or participant material ----
 data/
-exports/
+dataset/
 recordings/
 participants/
 sessions/
-incomplete/
-handoff/
-audit/
-verification/
-cache/
-logs/
+exports/
 *.avi
 *.mp4
 *.mov
@@ -31,24 +37,26 @@ logs/
 *.webm
 *.m4v
 *.wmv
+*.npz
+*.h5
 *.zip
+!colab/PoseFit_colab_assets.zip
 *.7z
 *.rar
-*.partial
-*.tmp
 *.log
 *.jsonl
-*.csv
-frames.csv
-metadata.json
-verified.json
-participant.json
-consent_share.json
-validation_summary.json
-manifest.json
-settings.json
+*.tmp
+*.partial
 
-# IDE, OS files and local credentials.
+# ---- Documents not part of the source release ----
+*.docx
+*.doc
+*.pptx
+*.ppt
+*.pdf
+*.xlsx
+
+# ---- IDE, OS files and local credentials ----
 .vscode/
 .idea/
 .DS_Store

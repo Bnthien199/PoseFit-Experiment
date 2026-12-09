@@ -1,4 +1,10 @@
+# PoseFit H30 — direct runtime dependencies (exact versions verified in the H30/H32 environment).
+# Python 3.11.9, Windows 64-bit. Do not change these pins: the H30 release guard rejects other versions.
+# Recommended: run desktop\install_windows.ps1, which also applies requirements-lock-windows.txt
+# as constraints and installs the vendored Qt (PySide6-Essentials 6.8.3 / shiboken6 6.8.3).
 numpy==1.26.4
+tensorflow==2.15.0
+mediapipe==0.10.21
 opencv-contrib-python==4.11.0.86
-PySide6-Essentials==6.8.3
-shiboken6==6.8.3
+scikit-learn==1.9.1
+joblib==1.6.0

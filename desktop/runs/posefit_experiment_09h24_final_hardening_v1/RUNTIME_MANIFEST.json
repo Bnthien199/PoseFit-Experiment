@@ -1,0 +1,85 @@
+{
+  "version": "09H24_SINGLE_SETTLE_HANDOFF_V1",
+  "new_model": false,
+  "new_fits": 0,
+  "reused_specialist": "H23 upright_runtime.joblib",
+  "reused_primary": "H10 frozen release MLP rawXYZ99",
+  "labels": [
+    "plank",
+    "pushup",
+    "squat",
+    "standing"
+  ],
+  "specialist_feature_dim": 18,
+  "scope": "DEVELOPMENT_AUTOMATIC_OFFLINE_NOT_PROMOTED",
+  "pinned_files": {
+    "runs/posefit_experiment_09h24_final_hardening_v1/code/boot24.py": {
+      "sha256": "b838c77bc237b55bd38bb1d81f4241028b0a997ae18eda43bab5c9891778969a",
+      "bytes": 2539
+    },
+    "runs/posefit_experiment_09h24_final_hardening_v1/code/runtime24.py": {
+      "sha256": "7d72976b75c09d59895e79edf58387006183e05e8687f5c8ee76d3bca3d747bc",
+      "bytes": 2254
+    },
+    "runs/posefit_experiment_09h24_final_hardening_v1/code/video24.py": {
+      "sha256": "8c7db87aa7cdf4ecf252ff7aed76ba8ddf9e6dc55e597b3b39c27a3081be3ed2",
+      "bytes": 1039
+    },
+    "runs/posefit_experiment_09h24_final_hardening_v1/code/demo24.py": {
+      "sha256": "321f26794b860545ea33ea63324ef73b3d986f9a33e0a779501a97f24a66b51d",
+      "bytes": 6567
+    },
+    "runs/posefit_experiment_09h23_final_recognition_rescue_v1/code/boot23.py": {
+      "sha256": "fe044adbd244421a8854eb4dc5a2c5d5802f96725612f33ae63ca5dc8fe996c9",
+      "bytes": 5705
+    },
+    "runs/posefit_experiment_09h23_final_recognition_rescue_v1/code/runtime23.py": {
+      "sha256": "bf53a16226c9534cb0539390de4b70d4ca4c960da4bbb3d90d17b9b211c61835",
+      "bytes": 5914
+    },
+    "runs/posefit_experiment_09h23_final_recognition_rescue_v1/code/features23.py": {
+      "sha256": "c2aeaadddbbcb462f5ced7097d9c7a725b139f0f86444a5f0e510e56b45ad5d0",
+      "bytes": 4505
+    },
+    "runs/posefit_experiment_09h23_final_recognition_rescue_v1/code/source23.py": {
+      "sha256": "7ac208c9ec7bd64aca30f81f8d8cf50c66081737b68913e81ee9967748b70889",
+      "bytes": 2578
+    },
+    "runs/posefit_experiment_09h23_final_recognition_rescue_v1/code/video23.py": {
+      "sha256": "a375ce96eb7d3e705277cb92edbb47202635d568726a2a75dd7efa8a76516531",
+      "bytes": 2046
+    },
+    "runs/posefit_experiment_09h23_final_recognition_rescue_v1/models/upright_runtime.joblib": {
+      "sha256": "9b8f25fbad94897b11131722d9f2e7650178631bb37fbbba1d68d2813576e9c7",
+      "bytes": 98707
+    },
+    "runs/posefit_experiment_09h23_final_recognition_rescue_v1/models/RUNTIME_MANIFEST.json": {
+      "sha256": "f81ccd4b9a12052eea37de1937044c0bccc2d1cd13884de8b2829f41df613670",
+      "bytes": 1155
+    },
+    "runs/posefit_09g7_release_v1/app/feature_contract.py": {
+      "sha256": "d59a63f11512a4b9331a79216553de6a23149a7cf893d144e5707e2716a7cc8e",
+      "bytes": 2426
+    },
+    "runs/posefit_09g7_release_v1/clock_runtime/posefit_runtime.py": {
+      "sha256": "3334f25cc2541ff18aad1dfec6188c2d4779c74c7162630f58bb4c34e7d18e0d",
+      "bytes": 20944
+    },
+    "runs/posefit_09g7_release_v1/clock_runtime/clock_contract.py": {
+      "sha256": "840820792bd85f0b6484a1ee17919115ed3f504b74aac9f34a3b835db5ebf45b",
+      "bytes": 1290
+    },
+    "runs/posefit_09g7_release_v1/bundle/mlp_posefit_final.keras": {
+      "sha256": "3f1e6dd06913240760d07433257a5bda57601a9c1e65c7d180d3f43b5739ec76",
+      "bytes": 301863
+    },
+    "runs/posefit_09g7_release_v1/bundle/scaler.pkl": {
+      "sha256": "cb9c8cc064d551a2c5da5dd0d1420fcc65df90be44c60c4c6b251e6f12ff5146",
+      "bytes": 2943
+    },
+    "runs/posefit_09g7_release_v1/bundle/label_encoder.pkl": {
+      "sha256": "53d1842def5d37f34156986de6e519f6c146ddb5946cee15536f8d0a0d05cbfd",
+      "bytes": 508
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "locked_utc": "2026-11-23T19:09:13.397997+00:00",
+  "algorithm": "H24 Automatic exact;no threshold/geometry/model changes;no Guided",
+  "sources": "H29 four fixed FULL original RGB recordings, native sequential clock",
+  "before": "Read actual H10 Qt/release/H24 OpenCV launch paths; reproduce before any patch",
+  "candidate": "Only isolated H30 Qt integration/lifecycle software fixes with frozen H24;not promote",
+  "e2e": {
+    "full_rgb_repeats": 2,
+    "frames_per_repeat": 2505,
+    "Qt_worker": true,
+    "all_frames_UI_ack": true,
+    "reference": "H29 demo per-frame trace AND H28 fresh H24 outputs",
+    "compare": [
+      "label",
+      "primary label/confidence",
+      "counts",
+      "all timer fields",
+      "FSM states",
+      "source clock",
+      "pose presence"
+    ],
+    "GT_only_after_output": true
+  },
+  "performance": {
+    "paired": "H24 core and H30 Qt worker each2trials,4x120prefix frames,serial no concurrent heavy work",
+    "FPS_min": 20,
+    "p95_ms_max": 75,
+    "relative_FPS_drop_max": 0.1,
+    "relative_p95_increase_max": 0.2,
+    "processing": "engine.process only;decode/UI/external pacing excluded",
+    "render": "synchronous offscreen pixmap/panel update;not desktop screen refresh",
+    "end_to_end": "separate full source-open through shutdown",
+    "memory": "Windows process working set sampled each30frames;not leak proof",
+    "startup": "imports/model load separately, worker source/pose init separately"
+  },
+  "camera": {
+    "backends": [
+      "DSHOW",
+      "MSMF"
+    ],
+    "index": 0,
+    "first_session_frames": 60,
+    "reopen_frames": 12,
+    "Qt_worker": true,
+    "RGB_saved": false,
+    "landmarks_saved": false,
+    "no_human_GT": true,
+    "timeout_seconds_per_backend": 65
+  },
+  "native_GUI_acceptance": "NOT TESTED unless direct native interaction;offscreen never substitutes",
+  "exercise_accuracy": "No new independent validation or webcam exercise GT;H24 development only",
+  "no_train": true,
+  "no_auto_promote": true
+}

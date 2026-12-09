@@ -1,0 +1,5 @@
+﻿scenario,recording_id,selection,preferred_mode,scope,GT
+standing,R00325ae8a10c453385c2a76a77b7803b,Fixed prior H24/H27/H28 benchmark recording;illustration not representative benchmark,Guided only if global and exercise gates pass;otherwise Automatic,FULL_ORIGINAL_VIDEO,UNCHANGED_H24_REFERENCES
+squat,R695f3be91ee0436685313e24db8664e9,Fixed prior H24/H27/H28 benchmark recording;illustration not representative benchmark,Guided only if global and exercise gates pass;otherwise Automatic,FULL_ORIGINAL_VIDEO,UNCHANGED_H24_REFERENCES
+pushup,R9ee737e8a6244b4da5321c579991be3f,Fixed prior H24/H27/H28 benchmark recording;illustration not representative benchmark,Guided only if global and exercise gates pass;otherwise Automatic,FULL_ORIGINAL_VIDEO,UNCHANGED_H24_REFERENCES
+plank,Rc2a0a6a567c44e958137ac1b00d78a12,Fixed prior H24/H27/H28 benchmark recording;illustration not representative benchmark,Guided only if global and exercise gates pass;otherwise Automatic,FULL_ORIGINAL_VIDEO,UNCHANGED_H24_REFERENCES

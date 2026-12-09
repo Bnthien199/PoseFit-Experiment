@@ -1,120 +1,218 @@
-# PoseFit — Thực nghiệm
+# PoseFit — A Basic Exercise Pose Classification and Tracking System
 
-Ứng dụng Windows giúp thành viên quay video theo nội dung được giao, kiểm tra tệp đã lưu và xuất ZIP để tự gửi cho nhóm. Một cửa sổ tiếng Việt, không cần lập trình hoặc sửa JSON khi sử dụng.
+PoseFit là hệ thống thị giác máy tính nhận diện và theo dõi các bài tập thể dục cơ bản. Hệ thống dùng **MediaPipe Pose** để lấy 33 landmark, một mô hình **MLP** để phân loại tư thế, và các bước xử lý theo thời gian (EMA, hình học khớp, Finite State Machine, PlankTimer) để đếm số lần và tính thời gian giữ.
 
-> Đây là bản recorder đã kiểm thử kỹ thuật. Thu thập dữ liệu người thật chính thức **chưa được phê duyệt**. Chỉ ghi hình sau khi người phụ trách cho phép pilot/thu thập phù hợp và người tham gia đồng ý.
+Repository này phát hành **PoseFit H30**, phiên bản chính thức dùng trong báo cáo khoa học cuối kỳ, slide thuyết trình, video demo V2, source Google Colab và gói ứng dụng desktop của đồ án.
 
-## 1. Giới thiệu và cách nhận nhiệm vụ
+> **H30 là nguyên mẫu nghiên cứu (academic prototype), không phải sản phẩm production-ready.** Nhãn AI có thể sai; số lần đếm và thời gian Plank chưa được kiểm định như một thiết bị đo chính xác. Xem [Hạn chế](#8-hạn-chế).
 
-Trưởng nhóm giao hoạt động riêng qua Zalo. Chỉ quay nội dung được giao; **không cần hoàn thành cả bốn hoạt động**. Ứng dụng không có quản lý phân công hoặc giao diện trưởng nhóm, không tự gửi dữ liệu.
+![Giao diện PoseFit H30](assets/posefit_h30_gui_no_pose.png)
 
-## 2. Yêu cầu máy tính
+*Giao diện desktop H30 thật, chụp trong một phiên chạy bằng khung hình trống (không có người), nên kết quả là `No Pose` và bộ đếm bằng 0. Ảnh không chứa dữ liệu cá nhân.*
 
-- Windows, webcam và thư mục có quyền ghi.
-- Python **3.11**, có **Python Launcher (`py`)**. Khi cài Python, chọn thành phần launcher nếu được hỏi.
-- Internet cho lần cài thư viện đầu tiên. Các lần quay/lưu/xuất sau đó hoạt động cục bộ.
+---
 
-Các phiên bản thư viện được ghi cố định trong `requirements.txt`. Recorder không chạy inference khi capture, không cần model, MediaPipe hoặc các thư mục nghiên cứu cũ.
+## 1. Tính năng
 
-## 3. Tải phần mềm từ GitHub
+| Tính năng | Trạng thái trong H30 |
+|---|---|
+| Standing Recognition | Đã triển khai |
+| Squat Recognition & Counting | Đã triển khai; có thể đếm thiếu |
+| Push-up Recognition & Counting | Đã triển khai; có thể đếm thiếu |
+| Forearm Plank Timer (Current / Total / Best) | Đã triển khai; chưa kiểm định bằng stopwatch độc lập |
+| Skeleton Visualization (bật/tắt) | Đã triển khai |
+| Unknown / No Pose | Đã triển khai (Unknown: độ tin cậy thấp; No Pose: không thấy người) |
+| Start / Stop / Reset | Đã triển khai (desktop GUI; phím tắt `R`, `Esc`, `Ctrl+Q`) |
+| Camera Input (desktop GUI) | Đã triển khai; **chưa kiểm định đầy đủ** trên nhiều máy/webcam |
+| Video Input | Qua **Google Colab** hoặc **CLI** (`run.py`) cho tệp video bất kỳ. Danh sách video trong GUI desktop chỉ trỏ tới 4 video phát triển nội bộ, không phát hành công khai |
 
-Cách dễ nhất: mở [PoseFit-Experiment](https://github.com/Bnthien199/PoseFit-Experiment), chọn **Code → Download ZIP**, rồi giải nén.
+**Ngoài phạm vi:** High Plank, đánh giá form/kỹ thuật động tác, nhiều người cùng lúc.
 
-Nếu đã dùng Git, có thể tải bằng:
+## 2. Công nghệ sử dụng
 
-```powershell
-git clone https://github.com/Bnthien199/PoseFit-Experiment.git C:\PoseFit
+- **Python 3.11.9** (Windows 64-bit cho ứng dụng desktop)
+- **OpenCV** (`opencv-contrib-python` 4.11.0.86): đọc camera/video, tiền xử lý ảnh
+- **MediaPipe Pose** 0.10.21: ước lượng 33 landmark
+- **TensorFlow/Keras** 2.15.0: mô hình MLP phân loại 4 lớp
+- **scikit-learn** 1.9.1: StandardScaler, LabelEncoder, specialist Standing/Squat
+- **NumPy** 1.26.4, **joblib** 1.6.0
+- **PySide6** 6.8.3 (Qt for Python): giao diện desktop
+- **Finite State Machine**: bộ đếm RepCounter và PlankTimer
+- **PyAV** 16.0.1: đọc/ghi video trong adapter Colab/CLI
+
+## 3. Kiến trúc hệ thống
+
+```mermaid
+flowchart TD
+    A["RGB Input<br/>Webcam / video"] --> B["Resize ≤ 640 px · BGR→RGB"]
+    B --> C["MediaPipe Pose<br/>model_complexity=1"]
+    C -->|"không có người"| NP["No Pose<br/>reset classifier"]
+    C --> D["33 Landmarks<br/>image + world"]
+    D --> E["XYZ99 + StandardScaler"]
+    E --> F["MLP 99→4<br/>plank / pushup / squat / standing"]
+    F --> G["EMA 0,20 s<br/>conf < 0,65 → Unknown"]
+    D --> H["Geometry<br/>góc khớp, tư thế, visibility"]
+    D --> S["Standing/Squat Specialist<br/>18 đặc trưng"]
+    G --> R["Recognizer H23/H24<br/>posture gating + forearm prehold"]
+    H --> R
+    S --> R
+    R --> FSM["RepCounter FSM<br/>Squat · Push-up"]
+    R --> PT["PlankTimer<br/>Current / Total / Best"]
+    FSM --> UI["PySide6 GUI<br/>skeleton · nhãn · count · timer"]
+    PT --> UI
+    NP --> UI
 ```
 
-Khi cập nhật bằng Git, đóng ứng dụng trước rồi chạy `git pull --ff-only` trong thư mục đã clone. Thành viên chỉ tải source; không push video hoặc dữ liệu thực nghiệm.
+Ứng dụng có hai nhánh. Nhánh **học máy** (XYZ99 → MLP → EMA) cho ra nhãn tư thế. Nhánh **hình học** (góc khớp, visibility, chữ ký tám tọa độ) quyết định một tư thế có đủ điều kiện để đếm hoặc tính giờ hay không. Thời gian luôn lấy từ timestamp của nguồn (`PACKET_US_V2`), không dùng tốc độ xử lý của máy. Chi tiết xem [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 4. Giải nén vào đường dẫn ngắn
+## 4. Cấu trúc repository
 
-Ví dụ `C:\PoseFit`, hoặc một thư mục ngắn khác có quyền ghi. Mở đúng thư mục chứa **Cai_dat.cmd**, **Mo_PoseFit.vbs** và **launch.py**; không chạy trực tiếp bên trong tệp ZIP. Nếu Download ZIP tạo thêm thư mục ngoài, mở thư mục ứng dụng bên trong.
+```
+PoseFit-Experiment/
+├── README.md, requirements.txt, .gitignore
+├── desktop/                      Ứng dụng desktop H30 (Windows)
+│   ├── install_windows.ps1       Cài môi trường + Qt vendored + preflight
+│   ├── Install_PoseFit.cmd       Nhấp đôi để cài
+│   ├── PoseFit.cmd               Nhấp đôi để mở GUI
+│   ├── RELEASE_SHA256SUMS.txt    SHA-256 của 52 tệp source/model H30
+│   ├── requirements-*.txt        Lock môi trường đã kiểm chứng, Qt hash-pinned
+│   ├── tools/verify_release.py   Kiểm tra toàn vẹn (chỉ đọc)
+│   ├── vendor/pip_generated/     27 tệp metadata Qt mà guard H30 yêu cầu
+│   └── runs/                     Source + model H30, giữ nguyên byte và cấu trúc gốc
+│       ├── posefit_09g7_release_v1/                 MLP, scaler, encoder, runtime, guard
+│       ├── posefit_experiment_09h23_.../            Specialist Standing/Squat
+│       ├── posefit_experiment_09h24_.../            Forearm single-settle handoff
+│       └── posefit_experiment_09h30_.../            Engine, worker, GUI, launch.py
+├── colab/
+│   ├── PoseFit.ipynb             Notebook Google Colab (tiếng Việt, 12 phần)
+│   └── PoseFit_colab_assets.zip  Bundle source/model cho notebook và CLI
+├── tests/                        Unit, integration và regression tests
+├── docs/                         ARCHITECTURE, INSTALLATION, LIMITATIONS
+├── assets/                       Ảnh giao diện
+└── recorder/                     Công cụ quay dữ liệu 09H.2 (lưu trữ, xem recorder/README.md)
+```
 
-## 5. Cài đặt lần đầu
+Các thư mục `runs/...` giữ **nguyên tên và cấu trúc tương đối của H30**. Lý do: release guard của H30 xác minh đường dẫn và hash của từng tệp, nên đổi tên hay di chuyển sẽ làm ứng dụng từ chối khởi động. Source, model và ngưỡng không bị sửa đổi.
 
-Nhấp đôi **Cai_dat.cmd**, chờ tải thư viện và kiểm tra môi trường. Chỉ tiếp tục khi có thông báo cài đặt/kiểm tra thành công. Script tạo `.venv` riêng cạnh ứng dụng; không yêu cầu cài model hoặc sao chép thư mục từ máy trưởng nhóm.
+## 5. Cài đặt và chạy ứng dụng desktop (Windows)
 
-Nếu cài lỗi, giữ nội dung thông báo và gửi người phụ trách kỹ thuật. Không tự đổi phiên bản trong requirements hoặc sửa manifest để bỏ qua kiểm tra.
+**Yêu cầu:** Windows 10/11 64-bit, **Python 3.11.9 64-bit** cài kèm Python Launcher (`py`), Internet cho lần cài đầu; môi trường sau khi cài chiếm khoảng 2,4 GB.
 
-## 6. Mở ứng dụng
+```powershell
+git clone https://github.com/Bnthien199/PoseFit-Experiment.git
+cd PoseFit-Experiment
+powershell -ExecutionPolicy Bypass -File desktop\install_windows.ps1
+```
 
-Nhấp đôi **Mo_PoseFit.vbs**. Cửa sổ có tiêu đề **PoseFit — Thực nghiệm**. Mỗi lần mở không tự mở camera và không tự ghi hình. Sau khi cài xong, các thao tác hằng ngày không cần terminal.
+Script cài đặt sẽ:
+1. Kiểm tra Python đúng 3.11.9.
+2. Tạo `desktop\.venv` (H30 chỉ chấp nhận môi trường ở vị trí này).
+3. Cài thư viện theo pin của `requirements.txt` và lock `desktop\requirements-lock-windows.txt`.
+4. Cài PySide6-Essentials/shiboken6 6.8.3 từ wheel PyPI có kiểm hash vào thư mục Qt vendored.
+5. Xác minh 52 tệp source/model và 2.315 tệp Qt, rồi chạy preflight H30 (không mở camera).
 
-## 7. Nhập mã người tham gia
+Có thể nhấp đôi `desktop\Install_PoseFit.cmd` thay cho lệnh trên.
 
-Nhập mã do nhóm cấp, ví dụ **P001**, rồi bấm sang ô khác. Chỉ dùng chữ, số, `_` hoặc `-`, bắt đầu bằng chữ, tối đa 32 ký tự. Không nhập tên thật, số điện thoại hoặc email. Mã được giữ khi mở lại ứng dụng.
+**Khởi chạy:**
 
-## 8. Xác nhận đồng ý ghi hình
+```powershell
+desktop\PoseFit.cmd
+```
 
-Đọc hướng dẫn và chọn **Tôi đồng ý ghi hình và chia sẻ với nhóm** khi thực sự đồng ý. Có thể từ chối hoặc dừng bất cứ lúc nào. Ô đồng ý không tự được tích lại sau khi khởi động lại; checkbox không thay thế phê duyệt pilot/thu thập của người phụ trách.
+1. Nguồn mặc định là **Webcam**. Chọn backend `DSHOW` hoặc `MSMF` và chỉ số camera (thường là `0`).
+2. Nhấn **Start**. GUI hiển thị khung hình, skeleton, nhãn AI kèm độ tin cậy EMA, số lần Squat/Push-up và Plank Current/Total/Best.
+3. **Reset** (`R`) đưa bộ đếm và timer về 0. **Stop** (`Esc`) đóng nguồn. `Ctrl+Q` thoát.
+4. Ô **Skeleton** bật/tắt phần vẽ khung xương. Phần vẽ chỉ để hiển thị, không ảnh hưởng nhận diện.
 
-## 9. Chọn hoạt động
+Kiểm tra mà không mở GUI: `desktop\PoseFit.cmd --preflight-only`.
 
-Bấm một trong bốn thẻ: **Đứng**, **Squat**, **Chống đẩy**, **Plank**. Chọn đúng hoạt động được giao; thứ tự tùy ý.
+> Bốn mục *"recorded development RGB"* trong danh sách nguồn của GUI trỏ tới video phát triển có hình người tham gia. Các video này **không được phát hành** nên chọn chúng sẽ báo lỗi. Để xử lý video của bạn, dùng CLI hoặc Colab bên dưới.
 
-## 10. Chọn kịch bản, góc và tư thế tay
+### Xử lý tệp video trên máy (CLI)
 
-- **Đứng:** tự nhiên, khoanh tay, giơ hai tay hoặc tay lên hông; góc 0°/45°/90°. Gợi ý giữ khoảng 10 giây.
-- **Squat:** 5 lần hoàn chỉnh, 5 lần chưa hoàn chỉnh hoặc đứng không Squat.
-- **Chống đẩy:** 5 lần hoàn chỉnh, 5 lần chưa hoàn chỉnh hoặc giữ chống tay không thực hiện lần hoàn chỉnh.
-- **Plank:** mục tiêu 15/20/30 giây hoặc giữ rồi ngắt quãng.
+CLI dùng cùng engine H30 qua adapter của bundle Colab. Đầu ra gồm video có overlay, CSV từng frame và summary JSON.
 
-Mọi hoạt động có góc 0°/45°/90°. Có thể cuộn bảng lựa chọn bên phải nếu màn hình thấp. Số lần/thời lượng chỉ là hướng dẫn; góc là khai báo, chưa phải nhãn Ground Truth được người duyệt. Chỉ thực hiện trong khả năng thoải mái và dừng nếu đau hoặc mệt.
+```powershell
+Expand-Archive colab\PoseFit_colab_assets.zip -DestinationPath work
+desktop\.venv\Scripts\python.exe -m pip install av==16.0.1
+desktop\.venv\Scripts\python.exe work\posefit_colab\run.py --input duong_dan\video.mp4 --output work\ket_qua
+```
 
-## 11. Mở camera và bắt đầu quay
+Kết quả nằm trong `work\ket_qua\`: `PoseFit_result.mp4`, `PoseFit_predictions.csv` và `PoseFit_summary.json`.
 
-Bấm **Mở camera**, kiểm tra cơ thể trong khung hình. Nếu sai nguồn, đóng camera rồi dùng **Chọn camera**. Không mở thêm ứng dụng khác dùng cùng webcam.
+## 6. Hướng dẫn Google Colab
 
-Khi đã nhập mã, đồng ý và có preview, bấm **Bắt đầu quay**. Ứng dụng kiểm điều kiện lưu và chuẩn bị bộ ghi trước countdown.
+1. Mở [Google Colab](https://colab.research.google.com/), chọn **File → Upload notebook** rồi chọn `colab/PoseFit.ipynb`.
+2. Chọn **Runtime → Run all**.
+3. Khi notebook yêu cầu (phần 02), upload `colab/PoseFit_colab_assets.zip`.
+4. Khi notebook yêu cầu (phần 09), upload **một video** MP4/MOV/AVI/WebM mà bạn có quyền sử dụng.
+5. Xem video kết quả có skeleton, nhãn, số lần và timer, cùng bảng tổng kết. Notebook tự tải `PoseFit_results.zip`.
 
-## 12. Chờ 3–2–1
+Notebook tự cài Python 3.11.9 và đúng phiên bản thư viện (cần Internet, CPU là đủ), đồng thời kiểm SHA-256 toàn bộ source/model trước khi nạp.
 
-Chờ đủ **3 → 2 → 1 → BẮT ĐẦU!** và trạng thái **ĐANG GHI HÌNH**. Video chỉ bắt đầu sau countdown, từ frame hợp lệ đầu tiên. Có thể hủy trong countdown. Video gốc không chứa chữ của giao diện/countdown hoặc audio.
+> **Trạng thái:** notebook và bundle đã được kiểm tra cấu trúc, hash và chạy CLI cục bộ. Repository này **chưa có bằng chứng Run All trên Google Colab thật** và chưa có liên kết Colab công khai.
 
-## 13. Dừng và lưu video
+## 7. Kết quả thực nghiệm (H30)
 
-Bấm **Dừng và lưu video**, rồi chờ **Đang kiểm tra và lưu video...**. Ứng dụng đóng writer, kiểm khả năng giải mã, timestamps, metadata và SHA256 trước khi báo thành công. Đồng hồ là timeline ghi hình, không xác nhận thời gian giữ Plank đúng tư thế.
+| Metric | Kết quả | Giao thức và mẫu số |
+|---|---|---|
+| Classification Accuracy | 29,47% | Bộ tham chiếu CL-DEV-57: 13.095 frame có nhãn hoạt động từ 40 video phát triển, 4 lớp |
+| Macro-F1 | 33,51% | Cùng bộ CL-DEV-57, trung bình 4 lớp |
+| UPRIGHT Compatibility | 70,23% | 15.874 frame người đứng thẳng có nhãn posture. Đo khả năng tương thích tư thế đứng, **không phải accuracy phân loại** |
+| Squat MAE | 1,375 rep | 16 đoạn đếm chính (primary scopes); khớp tuyệt đối 8/16; thừa 3, thiếu 19 rep |
+| Push-up MAE | 2,000 rep | 7 đoạn đếm chính; khớp tuyệt đối 2/7; thừa 0, thiếu 14 rep |
+| Forearm Plank Coverage | 91,89% | 4 khoảng giữ tham chiếu tổng 83,756 s; có credit hợp lệ 76,960 s. Là **độ phủ**, không phải độ chính xác stopwatch |
+| RGB Engine Throughput | 22,69 frame/s | Thời gian xử lý của engine trên 2.505 frame RGB lịch sử (median 43,59 ms/frame). **Không phải FPS webcam end-to-end** |
 
-## 14. Kiểm tra tick xanh
+**Lưu ý khi đọc kết quả**
+- Mọi số liệu đo trên **dữ liệu phát triển** của nhóm, không có tập kiểm định độc lập hoàn toàn. Tham chiếu chủ yếu do một người gán nhãn.
+- Accuracy bị chi phối bởi lớp standing (chiếm khoảng 52,5% số frame). Baseline "luôn đoán standing" đạt 52,55%, cao hơn Accuracy của hệ thống.
+- MAE đo trên tổng số lần của từng đoạn, không xác định cụ thể rep vật lý nào bị bỏ sót.
+- Kiểm thử phần mềm: 71/72 test an toàn tổng hợp PASS. Test còn lại là lỗi H30 đã biết, xem mục 8.
 
-Chỉ **Đã lưu video thành công!** và dấu **✓** mới xác nhận tệp đã được kiểm tra. Tick xanh **không xác nhận động tác chính xác, đủ số rep, đủ thời lượng hoặc đã hoàn thành mọi việc được giao**. Mở lại ứng dụng sẽ kiểm lại dữ liệu; tệp bị sửa hoặc thiếu có thể mất tick.
+## 8. Hạn chế
 
-## 15. Quay thêm nội dung
+- **H30 là nguyên mẫu nghiên cứu.** Chưa được nghiệm thu như sản phẩm.
+- **Chưa có tập kiểm định độc lập hoàn toàn.** Các tập development/validation/held-out đều gồm người đã xuất hiện trong quá trình phát triển.
+- **Dataset lịch sử còn hạn chế:** lớp standing đến từ một nguồn ảnh riêng, nhãn gán theo clip, và đặc trưng XYZ99 thô còn phụ thuộc vị trí/kích thước người trong khung hình.
+- **Có thể nhận diện nhầm Standing và Squat**, đặc biệt ở pha đứng của động tác squat.
+- **Bộ đếm có thể đếm thiếu** khi động tác nhanh, góc quay bất lợi hoặc landmark bị che.
+- **PlankTimer còn giới hạn:** một tư thế chống thẳng tay không hợp lệ, nếu bị gán nhãn plank, có thể được cộng khoảng 2 s (lỗi đã biết, cố ý **không sửa** trong H30). Timer chưa được đối chiếu với stopwatch độc lập.
+- **Webcam và GUI native chưa được kiểm định đầy đủ** trên nhiều máy, camera và driver. Việc cài sạch trên máy khác mới được thử trong phạm vi ghi ở [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-Chọn hoạt động/kịch bản/góc tiếp theo rồi bắt đầu một lượt mới. Camera, mã và tiến độ được giữ sau khi lưu; app không tự quay lượt kế tiếp. Quay cùng một nội dung nhiều lần vẫn giữ các take riêng, không ghi đè video cũ.
+Chi tiết: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-## 16. Chọn thư mục xuất ZIP
+## 9. Hướng phát triển
 
-Chỉ cần **một video hợp lệ** đã có thể bấm **Xuất dữ liệu ZIP**. Xem danh sách và số lượt; tự đối chiếu nhiệm vụ nhận qua Zalo. Xác nhận rồi chọn thư mục bằng hộp thoại Windows và bấm **Lưu ZIP tại đây**.
+Các hướng dưới đây là **nghiên cứu tương lai, chưa có trong bản phát hành H30**:
 
-Ứng dụng kiểm ZIP trước khi báo thành công; tệp trùng tên nhận hậu tố, không thay tệp cũ. Dữ liệu nguồn không bị xóa sau khi xuất.
+- Làm sạch dữ liệu và gán nhãn theo frame thay vì theo clip.
+- Body-centered normalization cho đặc trưng landmark.
+- Tách Posture Recognition (tư thế tĩnh) và Activity Recognition (hoạt động).
+- Bổ sung temporal features (chuỗi thời gian) cho mô hình.
+- Cải thiện RepCounter để giảm đếm thiếu.
+- Cải thiện điều kiện hợp lệ của Forearm PlankTimer.
+- Kiểm định độc lập với người tham gia mới và tham chiếu stopwatch/rep do người quan sát.
 
-## 17. Tìm ZIP và gửi cho trưởng nhóm
+## 10. Kiểm thử
 
-Khi hiện **Đã xuất dữ liệu thành công!**, xem tên, thư mục, dung lượng và số video. Bấm **Mở thư mục chứa ZIP**. Tên thường có dạng `PoseFit_P001_<ngày_giờ>.zip`.
+```powershell
+desktop\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-Thành viên **tự gửi ZIP qua kênh riêng được nhóm phê duyệt**, chẳng hạn Zalo theo hướng dẫn của trưởng nhóm. Ứng dụng không tự upload GitHub hoặc Zalo. Không gửi ZIP qua mục Issues hay đính kèm vào repo public này.
+| Bộ test | Nội dung |
+|---|---|
+| `test_release_integrity.py` | SHA-256 của 52 tệp H30, manifest model, pin H23/H24, bundle Colab, cấu trúc notebook |
+| `test_model_loading.py` | MLP 99→4, StandardScaler 99 chiều, thứ tự nhãn, specialist; preflight chính thức có guard |
+| `test_h30_components.py` | 24 test RepCounter/PlankTimer/Recognizer trên dữ liệu tổng hợp (1 test là lỗi đã biết, đánh dấu `expectedFailure`) |
+| `test_pipeline_lifecycle.py` | Engine với khung hình không có người (No Pose), timestamp trùng, đổi nguồn; GUI Start/Reset/Stop, đổi nguồn, kết thúc nguồn |
 
-## 18. Lỗi thường gặp
+## 11. Ghi chú về dữ liệu và quyền riêng tư
 
-| Hiện tượng | Cách xử lý |
-| --- | --- |
-| Không tìm thấy Python/`py` khi cài | Kiểm tra Python 3.11 và Python Launcher, sau đó chạy lại Cai_dat.cmd. |
-| Không mở được app hoặc sai thư viện | Dùng đúng bộ source đầy đủ và môi trường được Cai_dat.cmd tạo; gửi thông báo lỗi cho người phụ trách. |
-| Đường dẫn lưu quá dài | Chuyển bộ ứng dụng sang thư mục ngắn hơn có quyền ghi rồi thử lại. Giữ dữ liệu cũ. |
-| Camera không mở, bị chiếm hoặc mất hình | Kiểm tra kết nối/quyền camera Windows, đóng app khác đang dùng webcam, chọn lại nguồn và mở lại. |
-| Nút quay chưa bật | Kiểm tra mã, checkbox đồng ý và preview đã có hình. |
-| Lưu lỗi hoặc không có tick | Kiểm tra dung lượng/quyền ghi; giữ nguyên dữ liệu, bấm Kiểm tra lại dữ liệu. Lượt hỏng/chưa hoàn tất có thể cần quay lại. |
-| Xuất ZIP lỗi | Giữ video nguồn, kiểm tra lại dữ liệu hoặc chọn thư mục đích khác có đủ chỗ rồi thử lại. |
+Repository **không chứa** video, ảnh người tham gia, dataset, nhãn tham chiếu hay hồ sơ thực nghiệm. Các mô hình đi kèm (`.keras`, `.pkl`, `.joblib`) chỉ chứa tham số đã huấn luyện. Thư mục `recorder/` là công cụ thu dữ liệu đã dùng trong giai đoạn trước, được giữ nguyên để lưu trữ.
 
-Không sửa metadata/JSON hoặc manifest để tạo tick xanh. Nếu cần hỗ trợ, gửi thông báo lỗi qua kênh riêng; kiểm tra nội dung trước khi chia sẻ nhật ký.
+Bên thứ ba: MediaPipe, TensorFlow, OpenCV, scikit-learn, NumPy và Qt for Python (PySide6, LGPLv3) thuộc bản quyền của các tác giả tương ứng. Xem `desktop/runs/posefit_09g7_release_v1/THIRD_PARTY_NOTICES.md`.
 
-## 19. Quyền riêng tư và phạm vi kiểm chứng
+---
 
-Repo này **public và chỉ dành cho source**. Dữ liệu cục bộ mặc định nằm trong `data/` cạnh ứng dụng. Không đưa video, sessions, consent thực, ZIP xuất, log người dùng, `.venv`, token hoặc mật khẩu lên GitHub. `.gitignore` đã có quy tắc loại các nhóm này.
-
-Bản 09H.2 có 80/80 regression và 104/104 kiểm tra nghiệm thu kỹ thuật PASS trên cùng máy phát triển, gồm local clone/cài mới, quay fixture và ZIP handoff local. Chưa kiểm cài trên máy vật lý thứ hai, chuyển Zalo hoặc native recording người thật. Native folder picker đã có evidence H1; H2 chưa kiểm lại được vì công cụ Windows mất kết nối. Ngoại lệ mtime README lịch sử vẫn mở, nội dung/hash không đổi. Test PASS không tự cấp phép thu thập dữ liệu người thật.
-
-Trước phân phối rộng, người phụ trách thực hiện [checklist cài đặt](INSTALLATION_CHECKLIST_VI.md) và [checklist pilot](PILOT_ACCEPTANCE_CHECKLIST_VI.md). [Hướng dẫn thêm](USER_GUIDE_VI.md) · [Thư viện bên thứ ba](THIRD_PARTY_NOTICES.md).
+Đồ án môn Thị giác máy tính — Nhóm 08.

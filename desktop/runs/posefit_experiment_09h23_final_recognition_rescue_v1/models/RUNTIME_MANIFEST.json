@@ -1,0 +1,32 @@
+{
+  "sha256": "9b8f25fbad94897b11131722d9f2e7650178631bb37fbbba1d68d2813576e9c7",
+  "feature_names": [
+    "knee_cos_2d",
+    "hip_cos_2d",
+    "knee_cos_world",
+    "hip_cos_world",
+    "torso_tilt",
+    "thigh_vertical",
+    "shin_vertical",
+    "thigh_torso_ratio",
+    "shin_torso_ratio",
+    "hip_ankle_vertical_torso",
+    "knee_ankle_vertical_torso",
+    "torso_world_tilt",
+    "knee_range_1s",
+    "hip_range_1s",
+    "height_range_1s",
+    "knee_slope_1s",
+    "hip_slope_1s",
+    "height_slope_1s"
+  ],
+  "feature_dim": 18,
+  "feature_implementation_sha256": "c2aeaadddbbcb462f5ced7097d9c7a725b139f0f86444a5f0e510e56b45ad5d0",
+  "source_ids_in_runtime_bundle": false,
+  "GT_in_runtime_bundle": false,
+  "new_fit_during_export": false,
+  "probabilities_byte_exact_to_fitted_estimator": true,
+  "training_provenance": "../audit/fit.json; ../SPECIALIST_SAMPLE_PROVENANCE.csv",
+  "training_feature_implementation_sha256": "f28d2b0d08ec02867ad4d2985acd433dbea0627ec725f25cb1aed5630568ff99",
+  "runtime_fix": "Prune expired history each frame, including CADENCE_HOLD. No feature definition, threshold or fit changed."
+}

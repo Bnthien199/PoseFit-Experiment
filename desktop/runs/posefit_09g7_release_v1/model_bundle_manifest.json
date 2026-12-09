@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "bundle_id": "posefit-approved-mlp-rawxyz99-v1",
+  "release_id": "posefit-09g7-release-v1",
+  "artifacts": {
+    "model": {
+      "path": "runs/posefit_09g7_release_v1/bundle/mlp_posefit_final.keras",
+      "sha256": "3f1e6dd06913240760d07433257a5bda57601a9c1e65c7d180d3f43b5739ec76"
+    },
+    "scaler": {
+      "path": "runs/posefit_09g7_release_v1/bundle/scaler.pkl",
+      "sha256": "cb9c8cc064d551a2c5da5dd0d1420fcc65df90be44c60c4c6b251e6f12ff5146"
+    },
+    "encoder": {
+      "path": "runs/posefit_09g7_release_v1/bundle/label_encoder.pkl",
+      "sha256": "53d1842def5d37f34156986de6e519f6c146ddb5946cee15536f8d0a0d05cbfd"
+    },
+    "runtime": {
+      "path": "runs/posefit_09g7_release_v1/clock_runtime/posefit_runtime.py",
+      "sha256": "3334f25cc2541ff18aad1dfec6188c2d4779c74c7162630f58bb4c34e7d18e0d"
+    },
+    "clock": {
+      "path": "runs/posefit_09g7_release_v1/clock_runtime/clock_contract.py",
+      "sha256": "840820792bd85f0b6484a1ee17919115ed3f504b74aac9f34a3b835db5ebf45b"
+    },
+    "diagnostics": {
+      "path": "runs/posefit_09g7_release_v1/clock_runtime/diagnostics.py",
+      "sha256": "5b3cef4abe66d29be5d0e93a00e16b7d70a19930e85c8dd7bfee51198a4142a4"
+    },
+    "quality": {
+      "path": "runs/posefit_09g7_release_v1/clock_runtime/landmark_quality.py",
+      "sha256": "374f0f70ebbf31f8bcced99e4a5ae1a0fa5f122eb651d67f589572f00f8c2ad0"
+    },
+    "qt_manifest": {
+      "path": "runs/posefit_09g7_release_v1/dependency_manifest.json",
+      "sha256": "2edc979d442cb591ade00b9e0b176318c85f8b49479055aba2fd288e9184f88c"
+    },
+    "style": {
+      "path": "runs/posefit_09g7_release_v1/app/styles.qss",
+      "sha256": "f2e38b81307f876e008eac441c53913884f453b7661b3bb4ed09e790095a6429"
+    },
+    "launcher": {
+      "path": "runs/posefit_09g7_release_v1/launch.py",
+      "sha256": "491810385937f5b26dc1c32d971053e71f75caab9ab1331097fab8abaf36dd26"
+    },
+    "app_bundle_guard": {
+      "path": "runs/posefit_09g7_release_v1/app/bundle_guard.py",
+      "sha256": "1ca4e7b9343cd23164d00ea1847f19b4aab4336a851c9e2b8da5b9bf67d69858"
+    },
+    "app_camera_manager": {
+      "path": "runs/posefit_09g7_release_v1/app/camera_manager.py",
+      "sha256": "23a14a38b6d8372c3a3e79d4803ac13b4ec464fabd6c8bfd86cd27b9b07c54d8"
+    },
+    "app_environment_guard": {
+      "path": "runs/posefit_09g7_release_v1/app/environment_guard.py",
+      "sha256": "1a2f6116ec6bc3bd778b55f43f43286d7312eff30dd0f418f8d5cbd2544e3bb8"
+    },
+    "app_event_history": {
+      "path": "runs/posefit_09g7_release_v1/app/event_history.py",
+      "sha256": "fa502ad3787d5c66f0b6e095af3e18d633d339600bae057d17a15d7e6c86c259"
+    },
+    "app_feature_contract": {
+      "path": "runs/posefit_09g7_release_v1/app/feature_contract.py",
+      "sha256": "d59a63f11512a4b9331a79216553de6a23149a7cf893d144e5707e2716a7cc8e"
+    },
+    "app_frame_pipeline": {
+      "path": "runs/posefit_09g7_release_v1/app/frame_pipeline.py",
+      "sha256": "fe1765b8dca1451e5f8b9a5818aa2cd609f582177766fb105f38b73200486caa"
+    },
+    "app_inference_worker": {
+      "path": "runs/posefit_09g7_release_v1/app/inference_worker.py",
+      "sha256": "bea38f8ff4d343763d0e11a5d7bf8fad584da74a36571cc40b644870defa4aa8"
+    },
+    "app_main_window": {
+      "path": "runs/posefit_09g7_release_v1/app/main_window.py",
+      "sha256": "ed5adf2c88fa131103e628b3b8ef6b3d84abdacbe2c9670f3fca63cc86010b8c"
+    },
+    "app_messages_vi": {
+      "path": "runs/posefit_09g7_release_v1/app/messages_vi.py",
+      "sha256": "fa1bd3f41b13e1a1049a0e092b4a4a3e4f9e791a3959437a42eeec68cec9a72b"
+    },
+    "app_performance": {
+      "path": "runs/posefit_09g7_release_v1/app/performance.py",
+      "sha256": "a4efda58af8e88ee02cc069d115a5c298e1265892861ea922f58afe2848369e0"
+    },
+    "app_posefit_adapter": {
+      "path": "runs/posefit_09g7_release_v1/app/posefit_adapter.py",
+      "sha256": "81f0b550403bb11277607eae508b22d9267b614df657b6c05eac940c2213def8"
+    },
+    "app_release_paths": {
+      "path": "runs/posefit_09g7_release_v1/app/release_paths.py",
+      "sha256": "476c0d2d2088302c1d705d8c9f9a6476d8b29eb5dbaf3572b144cbbcec9a0b89"
+    },
+    "app_session": {
+      "path": "runs/posefit_09g7_release_v1/app/session.py",
+      "sha256": "0fdda72b03d1c9d27fc93220b1db0124806218efd9a1f85b8b48a05685781f40"
+    },
+    "app_ui_components": {
+      "path": "runs/posefit_09g7_release_v1/app/ui_components.py",
+      "sha256": "84e8f88cf25c293b50f852facb515271d5d67cfeb41f60c097d2a7a5e264a49c"
+    },
+    "app___init__": {
+      "path": "runs/posefit_09g7_release_v1/app/__init__.py",
+      "sha256": "3270fc89980de3d3ba3ef5c4750e02cd3f979e3b18bb1e6ab41e40756cd2f0dc"
+    }
+  },
+  "input_shape": [
+    null,
+    99
+  ],
+  "output_shape": [
+    null,
+    4
+  ],
+  "model_dtype": "float32",
+  "ordered_labels": [
+    "plank",
+    "pushup",
+    "squat",
+    "standing"
+  ],
+  "index_to_activity": {
+    "0": "plank",
+    "1": "pushup",
+    "2": "squat",
+    "3": "standing"
+  },
+  "feature_spec": {
+    "representation": "mediapipe_pose_raw_xyz99_v1",
+    "landmark_count": 33,
+    "landmark_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "coordinates": [
+      "x",
+      "y",
+      "z"
+    ],
+    "flattening": "landmark-major [x0,y0,z0,...,x32,y32,z32]",
+    "feature_count": 99,
+    "input_dtype": "float32",
+    "post_scaler_dtype": "float32",
+    "scaler_operation": "sklearn.StandardScaler.transform",
+    "body_centering": false,
+    "body_scale_normalization": false,
+    "visibility_in_features": false
+  },
+  "scaler_contract": {
+    "n_features": 99,
+    "with_mean": true,
+    "with_std": true
+  },
+  "dependencies": {
+    "numpy": "1.26.4",
+    "tensorflow": "2.15.0",
+    "mediapipe": "0.10.21",
+    "opencv-contrib-python": "4.11.0.86",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "PySide6-Essentials": "6.8.3",
+    "shiboken6": "6.8.3",
+    "python": "3.11.9"
+  },
+  "project_root_relative": "../..",
+  "Qt_reference": "runs/posefit_09g7_release_v1/deps",
+  "provenance": {
+    "base": "09G6 complete",
+    "builder": "code/bind_release.py",
+    "no_auto_rebinding": true,
+    "model_assets_copies_byte_exact": true,
+    "portable_other_machine": "NOT TESTED",
+    "build_revision": 4,
+    "revision_reason": "Nativeprobe validation6.06s/full9.53s too close to combined10s limit; separate bounded phases and allow cancellation"
+  },
+  "clock_contract": "PACKET_US_V2",
+  "runtime_module": "clock_runtime.posefit_runtime",
+  "counter_policy_contract": {
+    "default": "P0",
+    "supported": [
+      "P0",
+      "P1"
+    ],
+    "P1": "observation only; exact P0 decisions",
+    "P2": "NOT IMPLEMENTED; no justified bilateral/phase identity contract",
+    "hot_swap": false
+  },
+  "quality_contract": {
+    "version": "LANDMARK_QUALITY_V1",
+    "default": "DIAGNOSTIC_ONLY",
+    "supported": [
+      "OFF",
+      "DIAGNOSTIC_ONLY"
+    ],
+    "behavior_changing_modes": [],
+    "model_inputs_changed": false
+  },
+  "performance_contract": {
+    "version": "PERFORMANCE_SAFE_V1",
+    "default": "SAFE",
+    "supported": [
+      "SAFE",
+      "REFERENCE"
+    ],
+    "default_width_cap": 640,
+    "default_model_complexity": 1,
+    "behavior_changing_modes": "Offline only; no app override",
+    "OpenCV_thread_policy": "unchanged;one-threadprototype rejected aftermeasuredresize regression"
+  },
+  "release_contract": {
+    "version": "RELEASE_HARDENING_V1",
+    "base": "09G6_COMPLETE",
+    "single_entrypoint": "launch.py",
+    "legacy_direct_main": "DISABLED",
+    "event_history_capacity": 2048,
+    "disk_audit": "FULL existing lifecycle JSONL",
+    "discovery": "owned nonblocking reap; no close while alive",
+    "dependencies": "release-local Qt+approved model bundle; existing exact .venv",
+    "discovery_preflight": "Release/assets/versions/vendor hashes validated before every native probe",
+    "discovery_timeout_seconds": 15,
+    "discovery_validation_deadline_seconds": 60,
+    "discovery_phase": "Shared integer ready flag separates approvedrelease validation from camera open/read; profiling clock only",
+    "discovery_cancel": "Stop Camera or Esc, including delayed owned cleanup"
+  }
+}
